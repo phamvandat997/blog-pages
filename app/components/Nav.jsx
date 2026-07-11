@@ -1,8 +1,12 @@
 'use client';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import ThemeToggle from './ThemeToggle';
+
+// Chỉ tải editor (CodeMirror) khi người dùng mở playground lần đầu.
+const CodePlayground = dynamic(() => import('./CodePlayground'), { ssr: false });
 
 // Các trang ẩn ô tìm kiếm trên navigation
 const HIDE_SEARCH = ['/manage'];
@@ -11,6 +15,7 @@ export default function Nav() {
   const [user, setUser] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
+  const [playgroundOpen, setPlaygroundOpen] = useState(false);
   const [term, setTerm] = useState('');
   const menuRef = useRef(null);
   const router = useRouter();
@@ -83,6 +88,16 @@ export default function Nav() {
         )}
 
         <div className="nav-links">
+          <button
+            className="code-nav-btn"
+            onClick={() => setPlaygroundOpen(true)}
+            aria-label="Chạy thử code"
+            title="Chạy thử code"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 8 L4 12 L8 16 M16 8 L20 12 L16 16" />
+            </svg>
+          </button>
           <ThemeToggle />
           {loaded && (user ? (
             <div className="user-menu" ref={menuRef}>
@@ -132,6 +147,7 @@ export default function Nav() {
           ))}
         </div>
       </div>
+      {playgroundOpen && <CodePlayground open onClose={() => setPlaygroundOpen(false)} />}
     </nav>
   );
 }
