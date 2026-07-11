@@ -1,11 +1,23 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
-export default function RichEditor({ onChange, initialHtml = '' }) {
+const RichEditor = forwardRef(function RichEditor({ onChange, initialHtml = '' }, editorRef) {
   const ref = useRef(null);
   const imgInput = useRef(null);
   const vidInput = useRef(null);
   const [uploading, setUploading] = useState(false);
+
+  // Cho phép component cha nạp/đọc nội dung sau khi đã mount (vd import Markdown)
+  useImperativeHandle(editorRef, () => ({
+    setHtml(html) {
+      if (!ref.current) return;
+      ref.current.innerHTML = html || '';
+      emit();
+    },
+    getHtml() {
+      return ref.current?.innerHTML || '';
+    },
+  }));
 
   useEffect(() => {
     if (initialHtml && ref.current) {
@@ -118,4 +130,6 @@ export default function RichEditor({ onChange, initialHtml = '' }) {
       <input type="file" accept="video/*" hidden ref={vidInput} onChange={(e) => onFile(e, 'video')} />
     </div>
   );
-}
+});
+
+export default RichEditor;

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import RichEditor from '../components/RichEditor';
+import { markdownToHtml } from '@/lib/markdown';
 
 export default function WritePage() {
   const [user, setUser] = useState(null);
@@ -18,6 +19,8 @@ export default function WritePage() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const bannerInput = useRef(null);
+  const mdInput = useRef(null);
+  const editorRef = useRef(null);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('edit');
@@ -65,6 +68,26 @@ export default function WritePage() {
     setBanner(d.url);
     setBannerKind(d.kind);
     clearError('banner');
+  }
+
+  async function importMarkdown(e) {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    let text;
+    try {
+      text = await f.text();
+    } catch {
+      setErrors((er) => ({ ...er, content: 'Không đọc được tệp Markdown' }));
+      return;
+    }
+    const html = markdownToHtml(text);
+    const current = (editorRef.current?.getHtml() || '').replace(/<[^>]*>/g, '').trim();
+    if (current && !window.confirm('Nội dung hiện tại sẽ bị thay thế bằng tệp Markdown. Tiếp tục?')) {
+      return;
+    }
+    editorRef.current?.setHtml(html);
+    clearError('content');
   }
 
   function validate() {
@@ -177,8 +200,25 @@ export default function WritePage() {
         </div>
 
         <div className={`form-group field-content ${errors.content ? 'has-error' : ''}`}>
-          <label>Nội dung <span className="req">*</span></label>
-          <RichEditor onChange={(html) => { setContent(html); clearError('content'); }} initialHtml={initialHtml} />
+          <div className="content-head">
+            <label>Nội dung <span className="req">*</span></label>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => mdInput.current?.click()}
+              title="Nạp nội dung từ tệp .md (giữ nguyên định dạng)"
+            >
+              ⬇ Import Markdown
+            </button>
+            <input
+              type="file"
+              accept=".md,.markdown,text/markdown"
+              hidden
+              ref={mdInput}
+              onChange={importMarkdown}
+            />
+          </div>
+          <RichEditor ref={editorRef} onChange={(html) => { setContent(html); clearError('content'); }} initialHtml={initialHtml} />
           {errors.content && <span className="field-error">{errors.content}</span>}
         </div>
 
