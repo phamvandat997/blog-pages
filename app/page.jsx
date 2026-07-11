@@ -1,0 +1,160 @@
+'use client';
+import Link from 'next/link';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import TagCarousel from './components/TagCarousel';
+import PostBanner from './components/PostBanner';
+
+function PostCard({ post }) {
+  const inner = (
+    <>
+      {/* 1. Banner */}
+      <div className="card-banner">
+        <PostBanner post={post} variant="card" />
+        {post.premium && <span className="banner-badge">⭐ Đánh giá cao</span>}
+        {post.locked && <span className="banner-lock">🔒</span>}
+      </div>
+
+      {/* 2. Tiêu đề + mô tả ngắn */}
+      <div className="card-main">
+        <h2 className="card-title">{post.title}</h2>
+        <p className="excerpt">{post.excerpt}</p>
+      </div>
+
+      {/* 3. Tác giả, ngày, lượt xem, số đánh giá */}
+      <div className="card-footer">
+        <span className="cf-author">✍️ {post.author}</span>
+        <span>{post.created_at?.slice(0, 10)}</span>
+        <span className="cf-stats">
+          <span title="Lượt xem">👁️ {post.views}</span>
+          <span title="Số đánh giá">⭐ {post.rating_count}</span>
+        </span>
+      </div>
+    </>
+  );
+
+  return (
+    <div className={`card post-card ${post.locked ? 'locked' : ''}`}>
+      {post.locked ? (
+        <>
+          {inner}
+          <div className="lock-overlay">
+            <Link href="/login" className="btn btn-primary">Đăng nhập</Link>
+          </div>
+        </>
+      ) : (
+        <Link href={`/posts/${post.id}`} className="card-link">{inner}</Link>
+      )}
+    </div>
+  );
+}
+
+const PER_PAGE = 30; // 3 cột x 10 dòng
+
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const q = searchParams.get('q') || '';
+
+  const [posts, setPosts] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [totalPosts, setTotalPosts] = useState(0);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [activeTag, setActiveTag] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+
+  async function load(tag = activeTag) {
+    setLoading(true);
+    setPage(1);
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (tag) params.set('tag', tag);
+    const res = await fetch(`/api/posts?${params}`);
+    const data = await res.json();
+    setPosts(data.posts);
+    setTags(data.tags);
+    setTotalPosts(data.totalPosts);
+    setLoggedIn(data.loggedIn);
+    setLoading(false);
+  }
+
+  // Tải lại khi từ khoá tìm kiếm trên URL thay đổi
+  useEffect(() => {
+    load(activeTag);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  function pickTag(t) {
+    const next = t === activeTag ? '' : t;
+    setActiveTag(next);
+    load(next);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(posts.length / PER_PAGE));
+  const current = Math.min(page, totalPages);
+  const paged = posts.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
+  function goPage(p) {
+    setPage(p);
+    document.getElementById('posts')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  return (
+    <div>
+      {q && (
+        <p className="search-info">
+          Kết quả tìm kiếm cho “{q}” <Link href="/">✕ Xoá bộ lọc</Link>
+        </p>
+      )}
+
+      <TagCarousel tags={tags} activeTag={activeTag} onPick={pickTag} totalPosts={totalPosts} />
+
+      <div id="posts" style={{ scrollMarginTop: 80 }} />
+      {loading ? (
+        <p className="empty">Đang tải…</p>
+      ) : posts.length === 0 ? (
+        <p className="empty">Không tìm thấy bài viết nào.</p>
+      ) : (
+        <>
+          <div className="post-grid">
+            {paged.map((p) => <PostCard key={p.id} post={p} />)}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="list-footer">
+              <div className="pagination">
+                <button className="page-btn" onClick={() => goPage(current - 1)} disabled={current === 1}>‹</button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    className={`page-btn ${p === current ? 'active' : ''}`}
+                    onClick={() => goPage(p)}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button className="page-btn" onClick={() => goPage(current + 1)} disabled={current === totalPages}>›</button>
+              </div>
+              <button
+                className="back-top-icon"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                aria-label="Lên đầu trang"
+                title="Lên đầu trang"
+              >
+                ↑
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<p className="empty">Đang tải…</p>}>
+      <HomeContent />
+    </Suspense>
+  );
+}
