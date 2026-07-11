@@ -576,9 +576,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .post-toc {
   position: fixed;
   top: 96px;
-  /* 50% - 660px = mép phải mục lục cách mép trái cột 820px căn giữa một khoảng;
-     max(20px, …) đảm bảo không bao giờ bị cắt mất ở mép trái màn hình. */
-  left: max(20px, calc(50% - 660px));
+  /* Căn giữa mục lục trong vùng trống bên trái (từ mép màn hình đến cột bài viết).
+     Lề trái cột = (50% - 410px); mục lục rộng 220px căn giữa vùng đó
+     => left = ((50% - 410px) - 220px) / 2 = 25% - 315px. Tự điều chỉnh theo bề rộng màn hình. */
+  left: calc(25% - 315px);
   width: 220px;
   max-height: calc(100vh - 140px);
   overflow-y: auto;
