@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Bỏ dấu tiếng Việt rồi tạo slug an toàn cho id/anchor.
 function slugify(text, index) {
@@ -20,6 +20,7 @@ function slugify(text, index) {
 export default function TableOfContents({ contentRef, deps }) {
   const [items, setItems] = useState([]);
   const [activeId, setActiveId] = useState('');
+  const navRef = useRef(null);
 
   // Quét heading, gán id và dựng danh sách mục lục mỗi khi nội dung đổi.
   useEffect(() => {
@@ -75,6 +76,22 @@ export default function TableOfContents({ contentRef, deps }) {
     };
   }, [items]);
 
+  // Khi mục lục dài hơn màn hình, tự cuộn khung mục lục để mục đang đọc luôn hiển thị.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || !activeId) return;
+    const link = nav.querySelector('a.active');
+    if (!link) return;
+    const linkTop = link.offsetTop;
+    const linkBottom = linkTop + link.offsetHeight;
+    const pad = 12;
+    if (linkTop < nav.scrollTop) {
+      nav.scrollTop = linkTop - pad;
+    } else if (linkBottom > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = linkBottom - nav.clientHeight + pad;
+    }
+  }, [activeId]);
+
   function handleClick(e, id) {
     e.preventDefault();
     const el = document.getElementById(id);
@@ -87,7 +104,7 @@ export default function TableOfContents({ contentRef, deps }) {
   if (items.length < 2) return null;
 
   return (
-    <nav className="post-toc" aria-label="Mục lục">
+    <nav className="post-toc" aria-label="Mục lục" ref={navRef}>
       <div className="post-toc-title">Mục lục</div>
       {items.map((it) => (
         <a
