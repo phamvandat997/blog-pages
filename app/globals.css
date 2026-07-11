@@ -576,11 +576,14 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .post-toc {
   position: fixed;
   top: 96px;
-  /* Căn giữa mục lục trong vùng trống bên trái (từ mép màn hình đến cột bài viết).
-     Lề trái cột = (50% - 410px); mục lục rộng 220px căn giữa vùng đó
-     => left = ((50% - 410px) - 220px) / 2 = 25% - 315px. Tự điều chỉnh theo bề rộng màn hình. */
-  left: calc(25% - 315px);
-  width: 220px;
+  /* Vùng đặt mục lục = lề trống bên trái: từ mép màn hình (left:0) đến mép trái
+     cột bài viết 820px căn giữa (right = 50% + 410px). Bề rộng co theo lề trống,
+     tối đa 220px; margin auto căn giữa mục lục trong lề đó. Tự điều chỉnh theo màn hình. */
+  left: 0;
+  right: calc(50% + 410px);
+  width: min(220px, calc(50% - 410px - 32px));
+  margin-left: auto;
+  margin-right: auto;
   max-height: calc(100vh - 140px);
   overflow-y: auto;
 }
@@ -597,7 +600,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .post-toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
 .post-toc a.lvl-2 { padding-left: 24px; }
 .post-toc a.lvl-3 { padding-left: 36px; font-size: 0.84rem; }
-@media (max-width: 1360px) { .post-toc { display: none; } }
+@media (max-width: 1180px) { .post-toc { display: none; } }
 
 /* ============ Quản lý & Dashboard ============ */
 .manage-page, .dashboard-page { max-width: 900px; margin: 0 auto; }
