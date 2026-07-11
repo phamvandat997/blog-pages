@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Comments from '../../components/Comments';
 import PostBanner from '../../components/PostBanner';
+import TableOfContents from '../../components/TableOfContents';
 
 function RelatedCarousel({ related }) {
   const carouselRef = useRef(null);
@@ -50,6 +51,7 @@ export default function PostPage() {
   const [error, setError] = useState('');
   const [hover, setHover] = useState(0);
   const fetchedId = useRef(null);
+  const contentRef = useRef(null);
 
   useEffect(() => {
     // Tránh gọi 2 lần (React StrictMode ở dev) khiến lượt xem +2
@@ -151,7 +153,10 @@ export default function PostPage() {
           </p>
         </div>
       ) : post.format === 'html' ? (
-        <div className="post-content rich" dangerouslySetInnerHTML={{ __html: post.content }} />
+        <>
+          <TableOfContents contentRef={contentRef} deps={post.id} />
+          <div ref={contentRef} className="post-content rich" dangerouslySetInnerHTML={{ __html: post.content }} />
+        </>
       ) : (
         <div className="post-content">{post.content}</div>
       )}

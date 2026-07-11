@@ -561,6 +561,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .post-content.rich h1 { font-size: 1.7rem; margin: 22px 0 10px; }
 .post-content.rich h2 { font-size: 1.4rem; margin: 20px 0 10px; }
 .post-content.rich h3 { font-size: 1.18rem; margin: 16px 0 8px; }
+.post-content.rich h1, .post-content.rich h2, .post-content.rich h3 { scroll-margin-top: 80px; }
 .post-content.rich p { margin: 12px 0; }
 .post-content.rich ul, .post-content.rich ol { margin: 12px 0 12px 26px; }
 .post-content.rich li { margin: 4px 0; }
@@ -570,6 +571,32 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .post-content.rich img, .post-content.rich video {
   max-width: 100%; height: auto; border-radius: 12px; margin: 16px 0; display: block; border: 1px solid var(--border);
 }
+
+/* ============ Mục lục (Table of Contents) ============ */
+.post-toc {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  /* -410px = mép trái cột 820px căn giữa; -260px = bề rộng mục lục + khoảng cách */
+  transform: translateX(calc(-410px - 260px));
+  width: 220px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+.post-toc-title {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); margin-bottom: 10px; font-weight: 700;
+}
+.post-toc a {
+  display: block; color: var(--muted); font-size: 0.88rem; line-height: 1.35;
+  padding: 4px 0 4px 12px; border-left: 2px solid var(--border);
+  text-decoration: none; transition: color 0.15s, border-color 0.15s;
+}
+.post-toc a:hover { color: var(--text); }
+.post-toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.post-toc a.lvl-2 { padding-left: 24px; }
+.post-toc a.lvl-3 { padding-left: 36px; font-size: 0.84rem; }
+@media (max-width: 1200px) { .post-toc { display: none; } }
 
 /* ============ Quản lý & Dashboard ============ */
 .manage-page, .dashboard-page { max-width: 900px; margin: 0 auto; }
