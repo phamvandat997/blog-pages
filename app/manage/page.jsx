@@ -91,7 +91,6 @@ export default function ManagePage() {
           {isAdmin ? 'Quản lý bài viết (toàn hệ thống)' : 'Quản lý bài viết'}
         </h1>
         <div className="manage-head-actions">
-          <Link href="/dashboard" className="btn btn-outline btn-sm">📊 Dashboard</Link>
           <Link href="/write" className="btn btn-primary btn-sm">✍️ Tạo bài viết mới</Link>
         </div>
       </div>

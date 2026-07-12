@@ -68,7 +68,6 @@ export default function AdminPage() {
     <div className="manage-page">
       <div className="manage-head">
         <h1 style={{ fontSize: '1.6rem' }}>🛡️ Duyệt bài viết {posts.length > 0 && <span className="review-count">{posts.length}</span>}</h1>
-        <Link href="/dashboard" className="btn btn-outline btn-sm">📊 Dashboard</Link>
       </div>
 
       {posts.length === 0 ? (

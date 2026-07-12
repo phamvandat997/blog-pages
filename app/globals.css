@@ -680,7 +680,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 @media (max-width: 1180px) { .post-toc { display: none; } }
 
 /* ============ Quản lý & Dashboard ============ */
-.manage-page, .dashboard-page { max-width: 900px; margin: 0 auto; }
+.manage-page { max-width: 900px; margin: 0 auto; }
 .manage-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 28px; }
@@ -689,15 +689,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   background: var(--card); border: 1px solid var(--border); border-radius: 12px;
   padding: 16px; display: flex; flex-direction: column; gap: 4px;
 }
-.stat-card.big { padding: 22px; gap: 6px; }
-.stat-icon { font-size: 1.5rem; }
 .stat-num { font-size: 1.6rem; font-weight: 700; color: var(--text); }
 .stat-cards.small .stat-num { font-size: 1.2rem; }
 .stat-label { color: var(--muted); font-size: 0.85rem; }
-.stat-card.a-blue { border-top: 3px solid #38bdf8; }
-.stat-card.a-green { border-top: 3px solid #22c55e; }
-.stat-card.a-gold { border-top: 3px solid var(--gold); }
-.stat-card.a-purple { border-top: 3px solid #a78bfa; }
 
 .manage-table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
 .manage-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -723,14 +717,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .col-stat { text-align: center; color: var(--muted); font-size: 0.9rem; }
 .col-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
-.stats-table .manage-row { grid-template-columns: minmax(0, 1fr) 60px 90px 60px; }
-
 @media (max-width: 640px) {
   .manage-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .stats-table .manage-row { grid-template-columns: minmax(0, 1fr) 60px; }
   .manage-header .col-stat, .manage-row .col-stat { display: none; }
-  .stats-table .manage-header .col-stat:last-of-type,
-  .stats-table .manage-row .col-stat:last-of-type { display: block; }
   .col-actions { grid-column: 2; }
 }
 

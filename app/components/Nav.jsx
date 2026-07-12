@@ -141,9 +141,6 @@ export default function Nav() {
                       🛡️ Duyệt bài
                     </Link>
                   )}
-                  <Link href="/dashboard" className="user-dropdown-item" onClick={() => setOpen(false)}>
-                    📊 Dashboard
-                  </Link>
                   <Link href="/manage" className="user-dropdown-item" onClick={() => setOpen(false)}>
                     📝 Quản lý bài viết
                   </Link>
