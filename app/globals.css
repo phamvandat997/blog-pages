@@ -747,3 +747,243 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .review-item { align-items: flex-start; }
 .status-banner .review-feedback { margin-top: 8px; font-weight: 500; }
 .col-feedback { color: #f87171; font-size: 0.78rem; margin-top: 2px; display: block; }
+
+/* ============================================================
+   Aether House — giao diện nocturnal cho trang listing (scope .aether)
+   Luôn tối, không phụ thuộc data-theme; màu hardcode để không đổi theo
+   toggle sáng/tối của site.
+   ============================================================ */
+.aether {
+  /* Tràn viền ra hết chiều rộng viewport, bù padding của .container */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -28px;
+  margin-bottom: -28px;
+  min-height: calc(100vh - var(--nav-height, 64px));
+  padding: 0 0 90px;
+  position: relative;
+  color: #fff;
+  font-family: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 154, 90, .26), transparent 24%),
+    radial-gradient(circle at 20% 14%, rgba(61, 145, 142, .16), transparent 20%),
+    linear-gradient(180deg, oklch(18% 0.05 28) 0%, oklch(15% 0.04 220) 42%, oklch(13% 0.04 240) 100%);
+}
+.aether::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+  background-size: 104px 104px;
+  opacity: .18;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+  -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
+  z-index: 0;
+}
+.aether-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1280px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* Reveal khi cuộn */
+.aether .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1);
+  will-change: opacity, transform;
+}
+.aether .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero */
+.aether-hero {
+  text-align: center;
+  padding: 64px 0 40px;
+}
+.aether-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .8);
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  font-size: 10px;
+  font-family: var(--font-plex), monospace;
+}
+.aether-kicker span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  background: #ffc167;
+  box-shadow: 0 0 18px rgba(255, 193, 103, .55);
+}
+.aether-title {
+  margin: 22px 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -.05em;
+  line-height: .9;
+  font-size: clamp(3.6rem, 9vw, 7rem);
+  color: #fff;
+  text-shadow: 0 18px 38px rgba(0, 0, 0, .3);
+}
+.aether-sub {
+  max-width: 640px;
+  margin: 20px auto 0;
+  color: rgba(255, 255, 255, .8);
+  line-height: 1.9;
+  font-size: 17px;
+}
+
+/* Bộ lọc tag (TagCarousel) trong tông nocturnal */
+.aether .tag {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: rgba(255, 255, 255, .82);
+}
+.aether .tag:hover {
+  border-color: rgba(255, 205, 127, .4);
+  color: #fff;
+}
+.aether .tag.active {
+  background: rgba(255, 189, 98, .16);
+  border-color: rgba(255, 189, 98, .5);
+  color: #ffe4b5;
+}
+.aether .tag-count {
+  background: rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .7);
+}
+.aether .tag.active .tag-count {
+  background: rgba(255, 205, 127, .25);
+  color: #fff;
+}
+.aether .tag.tag-all {
+  border-color: rgba(255, 205, 127, .35);
+  color: #ffd27f;
+}
+.aether .tag.tag-all:hover {
+  border-color: rgba(255, 205, 127, .6);
+  color: #fff;
+}
+.aether .tag.tag-all.active {
+  background: rgba(255, 189, 98, .2);
+  border-color: rgba(255, 189, 98, .55);
+  color: #fff;
+}
+.aether .tag.tag-all .tag-count {
+  background: rgba(255, 205, 127, .18);
+  color: #ffd27f;
+}
+.aether .tag.tag-all.active .tag-count {
+  background: rgba(255, 255, 255, .25);
+  color: #fff;
+}
+
+/* Lưới bài viết -> ô kính mờ "city-lights" */
+.aether .post-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.aether .post-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02));
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 1.6rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 50px rgba(0, 0, 0, .28);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), border-color .35s ease, box-shadow .35s ease;
+}
+.aether .post-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 205, 127, .22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 0 0 1px rgba(255, 189, 98, .16),
+    0 26px 60px rgba(0, 0, 0, .34);
+}
+.aether .post-card.locked {
+  border-color: rgba(255, 205, 127, .28);
+}
+.aether .card-title {
+  color: #fff;
+}
+.aether .card-link:hover .card-title {
+  color: #ffd27f;
+}
+.aether .post-grid .post-card .excerpt,
+.aether .excerpt {
+  color: rgba(255, 255, 255, .72);
+}
+.aether .card-footer {
+  color: rgba(255, 255, 255, .6);
+}
+.aether .card-footer .cf-author {
+  color: rgba(255, 255, 255, .88);
+}
+/* Dòng gợi ý hiện khi hover card */
+.aether .post-card .card-main::after {
+  content: "Đọc bài →";
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-plex), monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255, 205, 127, .92);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: .35s ease;
+}
+.aether .post-card:hover .card-main::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phân trang + nút phụ trong tông nocturnal */
+.aether .page-btn,
+.aether .back-top-icon {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: rgba(255, 255, 255, .8);
+}
+.aether .page-btn:hover:not(:disabled),
+.aether .back-top-icon:hover {
+  border-color: rgba(255, 205, 127, .4);
+  color: #fff;
+}
+.aether .page-btn.active {
+  background: rgba(255, 189, 98, .18);
+  border-color: rgba(255, 189, 98, .5);
+  color: #fff;
+}
+
+/* Trạng thái */
+.aether .search-info {
+  color: rgba(255, 255, 255, .72);
+}
+.aether .search-info a {
+  color: #ffd27f;
+}
+.aether .empty {
+  color: rgba(255, 255, 255, .6);
+}
+
+/* Responsive cho lưới trong .aether (ghi đè rule global có specificity thấp hơn) */
+@media (max-width: 1024px) {
+  .aether .post-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .aether .post-grid { grid-template-columns: 1fr; }
+  .aether-hero { padding: 40px 0 28px; }
+}

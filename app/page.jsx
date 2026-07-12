@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TagCarousel from './components/TagCarousel';
 import PostBanner from './components/PostBanner';
@@ -34,7 +34,7 @@ function PostCard({ post }) {
   );
 
   return (
-    <div className={`card post-card ${post.locked ? 'locked' : ''}`}>
+    <div className={`card post-card reveal ${post.locked ? 'locked' : ''}`}>
       {post.locked ? (
         <>
           {inner}
@@ -99,54 +99,99 @@ function HomeContent() {
     document.getElementById('posts')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  // Hiện dần (reveal) các phần tử khi cuộn tới. Tôn trọng prefers-reduced-motion.
+  const rootRef = useRef(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const els = [...root.querySelectorAll('.reveal:not(.in)')];
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('in'));
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    const vh = window.innerHeight;
+    els.forEach((el) => {
+      // Phần tử đã (gần) trong khung nhìn lúc tải: hiện ngay, không chờ observer
+      // (an toàn nếu observer không kích hoạt, tránh nội dung kẹt ẩn).
+      if (el.getBoundingClientRect().top < vh * 0.9) {
+        el.classList.add('in');
+      } else {
+        obs.observe(el);
+      }
+    });
+    return () => obs.disconnect();
+  }, [loading, current, posts]);
+
   return (
-    <div>
-      {q && (
-        <p className="search-info">
-          Kết quả tìm kiếm cho “{q}” <Link href="/">✕ Xoá bộ lọc</Link>
-        </p>
-      )}
+    <div className="aether" ref={rootRef}>
+      <div className="aether-wrap">
+        <header className="aether-hero reveal">
+          <div className="aether-kicker"><span></span> Cộng đồng lập trình · chia sẻ kiến thức</div>
+          <h1 className="aether-title">DevBlog</h1>
+          <p className="aether-sub">
+            Kiến thức lập trình cho cộng đồng — mỗi bài viết là một ô cửa sáng đèn giữa màn đêm.
+          </p>
+        </header>
 
-      <TagCarousel tags={tags} activeTag={activeTag} onPick={pickTag} totalPosts={totalPosts} />
+        {q && (
+          <p className="search-info reveal">
+            Kết quả tìm kiếm cho “{q}” <Link href="/">✕ Xoá bộ lọc</Link>
+          </p>
+        )}
 
-      <div id="posts" style={{ scrollMarginTop: 80 }} />
-      {loading ? (
-        <p className="empty">Đang tải…</p>
-      ) : posts.length === 0 ? (
-        <p className="empty">Không tìm thấy bài viết nào.</p>
-      ) : (
-        <>
-          <div className="post-grid">
-            {paged.map((p) => <PostCard key={p.id} post={p} />)}
-          </div>
+        <TagCarousel tags={tags} activeTag={activeTag} onPick={pickTag} totalPosts={totalPosts} />
 
-          {totalPages > 1 && (
-            <div className="list-footer">
-              <div className="pagination">
-                <button className="page-btn" onClick={() => goPage(current - 1)} disabled={current === 1}>‹</button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <button
-                    key={p}
-                    className={`page-btn ${p === current ? 'active' : ''}`}
-                    onClick={() => goPage(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
-                <button className="page-btn" onClick={() => goPage(current + 1)} disabled={current === totalPages}>›</button>
-              </div>
-              <button
-                className="back-top-icon"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                aria-label="Lên đầu trang"
-                title="Lên đầu trang"
-              >
-                ↑
-              </button>
+        <div id="posts" style={{ scrollMarginTop: 80 }} />
+        {loading ? (
+          <p className="empty">Đang tải…</p>
+        ) : posts.length === 0 ? (
+          <p className="empty">Không tìm thấy bài viết nào.</p>
+        ) : (
+          <>
+            <div className="post-grid">
+              {paged.map((p) => <PostCard key={p.id} post={p} />)}
             </div>
-          )}
-        </>
-      )}
+
+            {totalPages > 1 && (
+              <div className="list-footer">
+                <div className="pagination">
+                  <button className="page-btn" onClick={() => goPage(current - 1)} disabled={current === 1}>‹</button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <button
+                      key={p}
+                      className={`page-btn ${p === current ? 'active' : ''}`}
+                      onClick={() => goPage(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                  <button className="page-btn" onClick={() => goPage(current + 1)} disabled={current === totalPages}>›</button>
+                </div>
+                <button
+                  className="back-top-icon"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  aria-label="Lên đầu trang"
+                  title="Lên đầu trang"
+                >
+                  ↑
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
