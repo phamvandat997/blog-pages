@@ -16,26 +16,11 @@
   --nav-bg: rgba(15, 23, 42, 0.85);
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f1f5f9;
-  --card: #ffffff;
-  --card-hover: #f8fafc;
-  --border: #dbe3ec;
-  --text: #0f172a;
-  --muted: #64748b;
-  --accent: #0284c7;
-  --accent-dark: #0369a1;
-  --on-accent: #ffffff;
-  --gold: #d97706;
-  --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-  --nav-bg: rgba(255, 255, 255, 0.85);
-}
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
@@ -47,12 +32,52 @@ a { color: var(--accent); text-decoration: none; }
 
 .nav { border-bottom: 1px solid var(--border); background: var(--nav-bg); position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10; }
 .nav-inner { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.brand { font-weight: 700; font-size: 1.2rem; color: var(--accent); font-family: monospace; display: inline-flex; align-items: center; gap: 8px; }
+.brand { font-weight: 700; font-size: 1.2rem; color: var(--accent); font-family: var(--font-plex), monospace; display: inline-flex; align-items: center; gap: 8px; }
+code, pre, .rich-content pre, .post-content.rich pre, .post-content.rich code, .code-output {
+  font-family: var(--font-plex), 'IBM Plex Mono', ui-monospace, monospace;
+}
 .brand-logo { flex-shrink: 0; }
 .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .nav-links a { color: var(--text); }
 .nav-links a:hover { color: var(--accent); }
 .nav-user { color: var(--muted); font-size: 0.9rem; }
+
+/* Nav trong suốt đè lên hero (trang Aether); hiện nền tối mờ khi cuộn */
+.nav.nav-overlay {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+}
+.nav.nav-overlay.nav-scrolled {
+  background: rgba(12, 15, 20, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+}
+/* Ép tông sáng để đọc được trên hero tối, bất kể theme của site */
+.nav.nav-overlay .brand span,
+.nav.nav-overlay .nav-links a { color: #fff; }
+.nav.nav-overlay .nav-user { color: rgba(255, 255, 255, 0.8); }
+.nav.nav-overlay .nav-search input {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.nav.nav-overlay .nav-search input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.nav.nav-overlay .theme-toggle,
+.nav.nav-overlay .code-nav-btn,
+.nav.nav-overlay .btn-outline {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.nav.nav-overlay .theme-toggle:hover,
+.nav.nav-overlay .code-nav-btn:hover,
+.nav.nav-overlay .btn-outline:hover {
+  border-color: rgba(255, 205, 127, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+}
 
 .container { max-width: 1040px; margin: 0 auto; padding: 28px 20px; width: 100%; flex: 1; }
 .footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; border-top: 1px solid var(--border); }
@@ -754,15 +779,29 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
    toggle sáng/tối của site.
    ============================================================ */
 .aether {
-  /* Tràn viền ra hết chiều rộng viewport, bù padding của .container */
+  /* Định nghĩa lại biến theme sang tông nocturnal/kính mờ để MỌI component con
+     (nội dung bài, meta, tag, bình luận, liên quan, mục lục) tự đổi màu phù hợp,
+     bất kể site đang light hay dark. */
+  --bg: #0d1418;
+  --card: rgba(255, 255, 255, .05);
+  --card-hover: rgba(255, 255, 255, .09);
+  --border: rgba(255, 255, 255, .1);
+  --text: #f4f6f8;
+  --muted: rgba(255, 255, 255, .68);
+  --accent: #ffcf87;
+  --accent-dark: #e0954e;
+  --on-accent: #201400;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .34);
+
+  /* Tràn viền ra hết chiều rộng viewport; kéo lên phủ sau nav (bù padding .container 28px) */
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  margin-top: -28px;
+  margin-top: calc(-1 * (var(--nav-height, 64px) + 28px));
   margin-bottom: -28px;
-  min-height: calc(100vh - var(--nav-height, 64px));
+  min-height: 100vh;
   padding: 0 0 90px;
   position: relative;
-  color: #fff;
+  color: var(--text);
   font-family: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
   background:
     radial-gradient(circle at 50% 0%, rgba(255, 154, 90, .26), transparent 24%),
@@ -788,6 +827,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   z-index: 1;
   width: min(1280px, calc(100% - 32px));
   margin: 0 auto;
+  /* Chừa chỗ cho nav trong suốt đè phía trên */
+  padding-top: var(--nav-height, 64px);
 }
 
 /* Reveal khi cuộn */
@@ -804,8 +845,44 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
 /* Hero */
 .aether-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 58vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 64px 0 40px;
+  /* Hero là con trực tiếp của .aether (nằm sát đỉnh, sau nav trong suốt);
+     padding-top chừa chỗ cho nav để chữ không bị che. */
+  padding: calc(var(--nav-height, 64px) + 56px) 24px 60px;
+}
+.aether-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+/* Lớp phủ tối cho chữ dễ đọc trên video */
+.aether-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 154, 90, .18), transparent 46%),
+    linear-gradient(180deg, rgba(10, 14, 18, .55) 0%, rgba(11, 16, 20, .6) 55%, rgba(13, 20, 24, .92) 100%);
+}
+.aether-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+}
+/* Trang listing: hero đã lo phần nav nên wrap chỉ cần padding nhỏ */
+.aether-wrap--flush {
+  padding-top: 36px;
 }
 .aether-kicker {
   display: inline-flex;
@@ -985,5 +1062,14 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 }
 @media (max-width: 680px) {
   .aether .post-grid { grid-template-columns: 1fr; }
-  .aether-hero { padding: 40px 0 28px; }
+  .aether-hero { min-height: 48vh; padding: calc(var(--nav-height, 64px) + 32px) 18px 40px; }
+}
+
+/* Trang chi tiết bài viết trong .aether */
+.aether .post-title {
+  font-family: var(--font-cormorant), Georgia, serif;
+  letter-spacing: -.03em;
+}
+.aether .post-content.rich pre {
+  background: rgba(0, 0, 0, .32);
 }

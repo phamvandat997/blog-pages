@@ -136,15 +136,20 @@ function HomeContent() {
 
   return (
     <div className="aether" ref={rootRef}>
-      <div className="aether-wrap">
-        <header className="aether-hero reveal">
+      <header className="aether-hero reveal">
+        <video className="aether-hero-video" autoPlay muted loop playsInline preload="auto">
+          <source src="/video.mp4" type="video/mp4" />
+        </video>
+        <div className="aether-hero-inner">
           <div className="aether-kicker"><span></span> Cộng đồng lập trình · chia sẻ kiến thức</div>
           <h1 className="aether-title">DevBlog</h1>
           <p className="aether-sub">
             Kiến thức lập trình cho cộng đồng — mỗi bài viết là một ô cửa sáng đèn giữa màn đêm.
           </p>
-        </header>
+        </div>
+      </header>
 
+      <div className="aether-wrap aether-wrap--flush">
         {q && (
           <p className="search-info reveal">
             Kết quả tìm kiếm cho “{q}” <Link href="/">✕ Xoá bộ lọc</Link>

@@ -84,6 +84,8 @@ export default function PostPage() {
   if (!post) return <p className="empty">Đang tải…</p>;
 
   return (
+    <div className="aether">
+    <div className="aether-wrap">
     <div className="post-page">
     <article className="post-main">
       {post.status === 'pending' && (
@@ -170,6 +172,8 @@ export default function PostPage() {
           <RelatedCarousel related={related} />
         </section>
       )}
+    </div>
+    </div>
     </div>
   );
 }

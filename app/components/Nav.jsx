@@ -3,7 +3,6 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import ThemeToggle from './ThemeToggle';
 
 // Chỉ tải editor (CodeMirror) khi người dùng mở playground lần đầu.
 const CodePlayground = dynamic(() => import('./CodePlayground'), { ssr: false });
@@ -17,10 +16,13 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [playgroundOpen, setPlaygroundOpen] = useState(false);
   const [term, setTerm] = useState('');
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
   const showSearch = !HIDE_SEARCH.includes(pathname);
+  // Các trang dùng giao diện Aether (nền tối) → nav trong suốt đè lên hero
+  const isAether = pathname === '/' || pathname.startsWith('/posts/');
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -37,7 +39,21 @@ export default function Nav() {
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  // Đồng bộ ô tìm kiếm với URL và đặt --nav-height cho các phần dính (sticky)
+  // Nav trong suốt trên hero → hiện nền tối mờ khi cuộn xuống (chỉ trang Aether)
+  useEffect(() => {
+    if (!isAether) {
+      setScrolled(false);
+      return;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isAether]);
+
+  // Đồng bộ ô tìm kiếm với URL và đặt --nav-height cho các phần dính (sticky).
+  // Dùng ResizeObserver để --nav-height luôn khớp chiều cao thực của nav (kể cả
+  // khi nav wrap ở màn nhỏ), thay vì chỉ nghe sự kiện resize của window.
   useEffect(() => {
     setTerm(new URLSearchParams(window.location.search).get('q') || '');
     const nav = document.querySelector('.nav');
@@ -45,8 +61,10 @@ export default function Nav() {
     const setH = () =>
       document.documentElement.style.setProperty('--nav-height', `${nav.offsetHeight}px`);
     setH();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(setH) : null;
+    ro?.observe(nav);
     window.addEventListener('resize', setH);
-    return () => window.removeEventListener('resize', setH);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', setH); };
   }, []);
 
   function onSearch(e) {
@@ -65,7 +83,7 @@ export default function Nav() {
   }
 
   return (
-    <nav className="nav">
+    <nav className={`nav ${isAether ? 'nav-overlay' : ''} ${isAether && scrolled ? 'nav-scrolled' : ''}`}>
       <div className="nav-inner">
         <Link href="/" className="brand">
           <svg className="brand-logo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
@@ -98,7 +116,6 @@ export default function Nav() {
               <path d="M8 8 L4 12 L8 16 M16 8 L20 12 L16 16" />
             </svg>
           </button>
-          <ThemeToggle />
           {loaded && (user ? (
             <div className="user-menu" ref={menuRef}>
               <button
